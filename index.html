@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>R6 TACTICAL COACH</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#050b13;--panel:#0b1928;--panel2:#0d2235;--line:#1a4566;--blue:#159ee8;--cyan:#72d8ff;--txt:#e8f6ff;--muted:#8caabd;--warn:#ffca70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#15334d 0,#07111d 44%,#040910 100%);color:var(--txt);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh}
+header{padding:20px 18px 15px;border-bottom:1px solid var(--line);background:#06111ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-size:10px;letter-spacing:3px;color:var(--cyan)}h1{font-size:21px;letter-spacing:1.5px;margin:5px 0}.sub{font-size:10px;color:var(--muted);letter-spacing:1px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:13px}.panel{background:linear-gradient(145deg,#0c1c2c,#081321);border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 9px 28px #0005}
+.panel h2{font-size:12px;letter-spacing:1.7px;color:var(--cyan);margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+select,textarea,button{width:100%;border:1px solid #285477;background:#061421;color:var(--txt);border-radius:8px;padding:12px;font:inherit;font-size:14px}
+textarea{min-height:72px;resize:vertical}button{background:linear-gradient(90deg,#07558d,#087eb7);border-color:#31b9ff;font-weight:700;letter-spacing:.5px;margin-top:11px}
+button.secondary{background:#0a1a29;border-color:#24506f;color:#bce9ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upload{border:1px dashed #34739b;border-radius:9px;padding:16px;text-align:center;color:#a9dfff;background:#071624;font-size:13px}
+input[type=file]{display:none}#preview{display:none;width:100%;max-height:350px;object-fit:contain;margin-top:10px;border-radius:8px;background:#02060a;border:1px solid var(--line)}
+.result{white-space:pre-wrap;line-height:1.85;font-size:14px;color:#e0f2ff}
+.tag{display:inline-block;border:1px solid #28628a;color:#91dfff;border-radius:20px;padding:3px 8px;font-size:10px;margin:0 5px 7px 0}
+.small{font-size:11px;color:var(--muted);line-height:1.65}.warning{color:var(--warn)}.status{display:flex;align-items:center;gap:7px;color:#8bdcff;font-size:10px;letter-spacing:1.2px}.dot{width:6px;height:6px;border-radius:50%;background:#3bc7ff;box-shadow:0 0 9px #3bc7ff}
+footer{text-align:center;padding:8px 0 25px;color:#547086;font-size:10px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">TACTICAL SUPPORT SYSTEM / RAINBOW SIX SIEGE</div><h1>TACTICAL COACH</h1><div class="status"><span class="dot"></span> LOCAL SYSTEM READY</div></header>
+<main>
+<section class="panel">
+<h2>01 / MISSION CONFIGURATION</h2>
+<div class="grid">
+<div><label for="side">攻守</label><select id="side"><option value="防衛">防衛側</option><option value="攻撃">攻撃側</option></select></div>
+<div><label for="phase">状況</label><select id="phase"><option>ラウンド開始前</option><option>準備フェーズ</option><option>アクションフェーズ序盤</option><option>アクションフェーズ中盤</option><option>残り時間わずか</option><option>人数不利</option><option>人数有利</option></select></div>
+</div>
+<label for="map">マップ</label><select id="map"></select>
+<label for="site">爆弾地点・エリア（分かる場合）</label><input id="site" placeholder="例：地下 / CCTV・Cash など" />
+<label for="operator">使用オペレーター</label><select id="operator"></select>
+</section>
+<section class="panel">
+<h2>02 / VISUAL INTEL</h2>
+<label class="upload" for="imageInput">＋ 試合画面の画像を読み込む</label>
+<input id="imageInput" type="file" accept="image/*">
+<img id="preview" alt="読み込んだ試合画面">
+<p class="small">画像はこの端末内で表示します。外部サーバーには送信しません。この版では画像内の敵・味方・ガジェットをAIで自動認識する機能はありません。</p>
+<label for="memo">戦況メモ（見えている情報を入力）</label>
+<textarea id="memo" placeholder="例：味方2人が東側、敵が階段付近にいる。設置まで残り40秒。"></textarea>
+</section>
+<section class="panel">
+<h2>03 / TACTICAL ANALYSIS</h2>
+<div class="small">入力されたマップ・攻守・オペレーター・状況をもとに、端末内の戦術ルールから提案します。</div>
+<button id="analyze">戦況を解析する</button>
+<div id="output" class="result" style="margin-top:14px">解析待機中。条件を選択して「戦況を解析する」を実行してください。</div>
+<button class="secondary" id="reset">入力をリセット</button>
+</section>
+<footer>R6 TACTICAL COACH · OFFLINE RULE ENGINE</footer>
+</main>
+<script>
+const maps=["銀行","国境","クラブハウス","海岸線","領事館","山荘","オレゴン","カフェ・ドストエフスキー","テーマパーク","ヴィラ","高層ビル","エメラルドプレーンズ","ラボラトリー","ナイトヘイヴン研究所","要塞","アウトバック","ファベーラ","運河","民家","タワー","ヘレフォード基地","プレジデント専用機","ヨット"];
+const ops=["モンターニュ","ブリッツ","フューズ","テルミット","ヒバナ","サッチャー","アッシュ","ゾフィア","バック","ジャッカル","ライオン","ノマド","アイアナ","ゼロ","サム・フィッシャー","スレッジ","トゥイッチ","ドッケビ","グリッドロック","カリ","グリム","ラム","ソリス","ミュート","スモーク","カプカン","ルーク","ドク","イェーガー","バンディット","カイド","ワマイ","マエストロ","ヴァルキリー","エコー","ミラ","アリバイ","マエストロ","オリックス","メルシー","アザミ","ソーン","フェンリル","デイモス","タチャンカ","カヴェイラ","パルス","リージョン","エラ","ヴィジル","アルニ","スカイ"];
+const $=id=>document.getElementById(id);
+maps.forEach(x=>$("map").add(new Option(x,x)));
+ops.forEach(x=>$("operator").add(new Option(x,x)));
+$("imageInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$("preview").src=u;$("preview").style.display="block";});
+function analyze(){
+ const side=$("side").value, phase=$("phase").value, map=$("map").value, op=$("operator").value, site=$("site").value.trim(), memo=$("memo").value.trim();
+ let lines=[];
+ lines.push("【状況確認】\\n作戦："+side+"\\nマップ："+map+"\\nオペレーター："+op+"\\n状況："+phase+(site?"\\n地点："+site:""));
+ lines.push("\\n【優先判断】");
+ if(side==="防衛"){
+  lines.push("・まず爆弾地点への侵入ルートを複数確認し、味方同士で同じ入口に固まりすぎない。");
+  lines.push("・準備フェーズでは補強壁・落とし戸・ローテーション用の開口部を役割分担して整える。");
+  lines.push("・敵を追いかけてサイト外へ出るより、時間を使わせてクロスファイアを作る。");
+  if(["モンターニュ","ブリッツ"].includes(op)) lines.push("・盾オペレーター相手には正面から撃ち合わず、味方と角度を分けて対処する。");
+  if(["ミュート","サッチャー"].includes(op)) lines.push("・電子機器への妨害・破壊範囲を意識し、重要ガジェットを一か所に集中させない。");
+  if(["カプカン","リージョン","フェンリル","ソーン"].includes(op)) lines.push("・罠やエリア拒否ガジェットは、敵の進行を遅らせる位置に置き、設置後は反応を取れる位置を維持する。");
+  if(["ヴァルキリー","エコー","マエストロ","アルニ"].includes(op)) lines.push("・情報ガジェットは生存させることを優先。見つかったカメラを同じ場所から何度も使わない。");
+ }else{
+  lines.push("・単独で先行せず、ドローンで進入ルートとクリア済みの部屋を確認してから味方と進む。");
+  lines.push("・サイトへ一直線に入る前に、裏取りルートと階段・縦移動の脅威を確認する。");
+  lines.push("・残り時間が少ない場合は、探索を切り上げて設置までの役割を決める。");
+  if(["テルミット","ヒバナ","マーベリック","アマル"].includes(op)) lines.push("・重要な補強壁や落とし戸を開ける役割を優先。味方のカバーを受けて作業する。");
+  if(["モンターニュ","ブリッツ"].includes(op)) lines.push("・盾で味方の進行を支援し、単独で敵陣深くへ進まない。味方が射線を取れる位置で止まる。");
+  if(["ドッケビ","ライオン","ジャッカル","アイアナ","ゼロ"].includes(op)) lines.push("・索敵情報を味方に共有し、情報が取れた瞬間に複数人で同じエリアを詰める。");
+  if(["アッシュ","ゾフィア","スレッジ","バック","ラム"].includes(op)) lines.push("・破壊能力を使う前に、味方の位置と射線を確認。縦圧力をかける場合は退路も確保する。");
+ }
+ if(phase==="人数不利") lines.push("・人数不利：無理な単独勝負を避け、相手に有利な同時射線を作らせない。時間・設置状況を見て交戦を選ぶ。");
+ if(phase==="人数有利") lines.push("・人数有利：焦って詰めず、味方の位置を保ちながら時間を使わせる。孤立した敵だけを複数人で処理する。");
+ if(phase==="残り時間わずか") lines.push("・時間優先：新しい場所のクリアに固執しない。目的達成に直結するルートと役割に絞る。");
+ if(phase==="準備フェーズ") lines.push("・準備フェーズ：補強・ガジェット配置・ドローン確認を分担し、準備終了前に配置を完了する。");
+ if(site) lines.push("・指定地点「"+site+"」を基準に、そこへ通じる入口・階段・落とし戸を優先して確認する。");
+ if(memo) lines.push("\\n【入力された戦況メモ】\\n"+memo+"\\n\\n【メモを踏まえた提案】\\n・記載された敵位置は味方に共有し、複数人で射線を分けて確認する。\\n・位置情報が古い可能性を考慮し、最後に確認した時刻と現在の状況を区別する。");
+ lines.push("\\n【マップ情報について】\\nこの版には各マップの正確な部屋配置・破壊可能床・射線データベースは搭載していません。マップ固有の細かな位置を断定せず、入力情報に基づく基本方針を提示しています。");
+ lines.push("\\n【解析方式】\\n端末内ルールによる提案です。読み込んだ画像の内容を自動認識した結果ではありません。");
+ $("output").textContent=lines.join("\\n");
+}
+$("analyze").addEventListener("click",analyze);
+$("reset").addEventListener("click",()=>{$("side").value="防衛";$("phase").selectedIndex=0;$("map").selectedIndex=0;$("operator").selectedIndex=0;$("site").value="";$("memo").value="";$("imageInput").value="";$("preview").removeAttribute("src");$("preview").style.display="none";$("output").textContent="解析待機中。条件を選択して「戦況を解析する」を実行してください。";});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
