@@ -66,7 +66,77 @@ footer{text-align:center;padding:8px 0 25px;color:#547086;font-size:10px}
 </section>
 <footer>R6 TACTICAL COACH · OFFLINE RULE ENGINE</footer>
 </main>
-<script>
+<script>const R6_MAP_DATABASE = {
+  "クラブハウス": {
+    sites: [
+      "地下・武器庫／金庫室",
+      "1F・バー／ステージ",
+      "2F・ジム／ベッドルーム"
+    ],
+    features: [
+      "2階と屋上からの侵入に注意",
+      "階段やハッチ周辺の情報共有が重要",
+      "複数階のローテーションを意識する"
+    ]
+  },
+
+  "銀行": {
+    sites: [
+      "地下・ロッカー／監視室",
+      "1F・スタッフルーム／オープンエリア",
+      "2F・CEOオフィス／CEO会議室"
+    ],
+    features: [
+      "縦方向の射線に注意",
+      "階段と吹き抜けの情報を確保",
+      "複数方向からの侵入に備える"
+    ]
+  },
+
+  "国境": {
+    sites: [
+      "1F・換気室／ワークショップ",
+      "1F・税関検査室／備品室",
+      "2F・武器庫／資料室"
+    ],
+    features: [
+      "屋外からの侵入に注意",
+      "窓と外壁周辺の情報を確認",
+      "味方の配置が偏らないようにする"
+    ]
+  }
+};
+
+function analyzeR6Map(mapName, side) {
+  const map = R6_MAP_DATABASE[mapName];
+
+  if (!map) {
+    return "このマップの詳細データはまだ登録されていません。";
+  }
+
+  const result = [];
+
+  result.push("【マップ解析】");
+  result.push("マップ：" + mapName);
+
+  result.push("【爆弾地点】");
+  map.sites.forEach(site => {
+    result.push("・" + site);
+  });
+
+  result.push("【マップの特徴】");
+  map.features.forEach(feature => {
+    result.push("・" + feature);
+  });
+
+  result.push(
+    side === "防衛"
+      ? "【防衛方針】複数の侵入経路を監視し、味方同士で情報を共有してください。"
+      : "【攻撃方針】侵入前に索敵し、敵の配置を確認してから進行してください。"
+  );
+
+  return result.join("\n");
+}
 const maps=["銀行","国境","クラブハウス","海岸線","領事館","山荘","オレゴン","カフェ・ドストエフスキー","テーマパーク","ヴィラ","高層ビル","エメラルドプレーンズ","ラボラトリー","ナイトヘイヴン研究所","要塞","アウトバック","ファベーラ","運河","民家","タワー","ヘレフォード基地","プレジデント専用機","ヨット"];
 const ops=["モンターニュ","ブリッツ","フューズ","テルミット","ヒバナ","サッチャー","アッシュ","ゾフィア","バック","ジャッカル","ライオン","ノマド","アイアナ","ゼロ","サム・フィッシャー","スレッジ","トゥイッチ","ドッケビ","グリッドロック","カリ","グリム","ラム","ソリス","ミュート","スモーク","カプカン","ルーク","ドク","イェーガー","バンディット","カイド","ワマイ","マエストロ","ヴァルキリー","エコー","ミラ","アリバイ","マエストロ","オリックス","メルシー","アザミ","ソーン","フェンリル","デイモス","タチャンカ","カヴェイラ","パルス","リージョン","エラ","ヴィジル","アルニ","スカイ"];
 const $=id=>document.getElementById(id);
@@ -103,7 +173,8 @@ function analyze(){
  if(memo) lines.push("\\n【入力された戦況メモ】\\n"+memo+"\\n\\n【メモを踏まえた提案】\\n・記載された敵位置は味方に共有し、複数人で射線を分けて確認する。\\n・位置情報が古い可能性を考慮し、最後に確認した時刻と現在の状況を区別する。");
  lines.push("\\n【マップ情報について】\\nこの版には各マップの正確な部屋配置・破壊可能床・射線データベースは搭載していません。マップ固有の細かな位置を断定せず、入力情報に基づく基本方針を提示しています。");
  lines.push("\\n【解析方式】\\n端末内ルールによる提案です。読み込んだ画像の内容を自動認識した結果ではありません。");
- $("output").textContent=lines.join("\\n");
+ lines.push("\n" + analyzeR6Map($("map").value, side.replace("側", "")));
+$("output").textContent=lines.join("\\n");
 }
 $("analyze").addEventListener("click",analyze);
 $("reset").addEventListener("click",()=>{$("side").value="防衛";$("phase").selectedIndex=0;$("map").selectedIndex=0;$("operator").selectedIndex=0;$("site").value="";$("memo").value="";$("imageInput").value="";$("preview").removeAttribute("src");$("preview").style.display="none";$("output").textContent="解析待機中。条件を選択して「戦況を解析する」を実行してください。";});
