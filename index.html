@@ -186,5 +186,25 @@ $("output").textContent=lines.join("\\n");
 $("analyze").addEventListener("click",analyze);
 $("reset").addEventListener("click",()=>{$("side").value="防衛";$("phase").selectedIndex=0;$("map").selectedIndex=0;$("operator").selectedIndex=0;$("site").value="";$("memo").value="";$("imageInput").value="";$("preview").removeAttribute("src");$("preview").style.display="none";$("output").textContent="解析待機中。条件を選択して「戦況を解析する」を実行してください。";});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script>
+</script>const gameVideo = document.getElementById("gameVideo");
+const videoPreview = document.getElementById("videoPreview");
+const videoStatus = document.getElementById("videoStatus");
+let selectedGameVideo = null;
+
+gameVideo.addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("video/")) {
+    videoStatus.textContent = "動画ファイルを選択してください。";
+    return;
+  }
+  if (videoPreview.src) {
+    URL.revokeObjectURL(videoPreview.src);
+  }
+  selectedGameVideo = file;
+  videoPreview.src = URL.createObjectURL(file);
+  videoPreview.style.display = "block";
+  videoStatus.textContent = "読み込み完了: " + file.name;
+});
+
 </body></html>
