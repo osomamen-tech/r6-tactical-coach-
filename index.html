@@ -63,14 +63,7 @@ footer{text-align:center;padding:8px 0 25px;color:#547086;font-size:10px}
 <button id="analyze">戦況を解析する</button>
 <div id="output" class="result" style="margin-top:14px">解析待機中。条件を選択して「戦況を解析する」を実行してください。</div>
 <button class="secondary" id="reset">入力をリセット</button>
-</section><section class="panel">
-  <h2>04 / PLAY VIDEO ANALYSIS</h2>
-  <div class="small">試合の録画動画（MP4など）を選択して読み込みます。</div>
-  <input type="file" id="gameVideo" accept="video/*" style="margin-top:10px;width:100%;">
-  <div id="videoStatus" class="small" style="margin-top:8px;">動画未選択</div>
-  <video id="videoPreview" controls playsinline style="display:none;width:100%;margin-top:10px;border-radius:8px;border:1px solid #1e3a5f;"></video>
 </section>
-
 <footer>R6 TACTICAL COACH · OFFLINE RULE ENGINE</footer>
 </main>
 <script>const R6_MAP_DATABASE = {
@@ -186,25 +179,5 @@ $("output").textContent=lines.join("\\n");
 $("analyze").addEventListener("click",analyze);
 $("reset").addEventListener("click",()=>{$("side").value="防衛";$("phase").selectedIndex=0;$("map").selectedIndex=0;$("operator").selectedIndex=0;$("site").value="";$("memo").value="";$("imageInput").value="";$("preview").removeAttribute("src");$("preview").style.display="none";$("output").textContent="解析待機中。条件を選択して「戦況を解析する」を実行してください。";});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script>const gameVideo = document.getElementById("gameVideo");
-const videoPreview = document.getElementById("videoPreview");
-const videoStatus = document.getElementById("videoStatus");
-let selectedGameVideo = null;
-
-gameVideo.addEventListener("change", function () {
-  const file = this.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("video/")) {
-    videoStatus.textContent = "動画ファイルを選択してください。";
-    return;
-  }
-  if (videoPreview.src) {
-    URL.revokeObjectURL(videoPreview.src);
-  }
-  selectedGameVideo = file;
-  videoPreview.src = URL.createObjectURL(file);
-  videoPreview.style.display = "block";
-  videoStatus.textContent = "読み込み完了: " + file.name;
-});
-
+</script>
 </body></html>
