@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r6-coach-v1';
+const CACHE_NAME = 'r6-coach-v9';
 const ASSETS = [
   './',
   './index.html',
