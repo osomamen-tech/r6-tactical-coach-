@@ -188,15 +188,59 @@ $("output").textContent=lines.join("\\n");
 $("analyze").addEventListener("click",analyze);
 $("reset").addEventListener("click",()=>{$("side").value="防衛";$("phase").selectedIndex=0;$("map").selectedIndex=0;$("operator").selectedIndex=0;$("site").value="";$("memo").value="";$("imageInput").value="";$("preview").removeAttribute("src");$("preview").style.display="none";$("output").textContent="解析待機中。条件を選択して「戦況を解析する」を実行してください。";});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-<section class="panel">
-  <h2>04 / PLAY VIDEO ANALYSIS</h2>
-  <div class="small">試合の録画動画（MP4など・20MB以下目安）を選んでAIコーチに分析させます。</div>
-  <label class="upload" for="gameVideo">+ プレイ動画を選択</label>
-  <input id="gameVideo" type="file" accept="video/*">
-  <div id="videoStatus" class="small" style="margin-top:8px;">動画未選択</div>
-  <video id="videoPreview" controls playsinline style="display:none;width:100%;margin-top:10px;border-radius:8px;border:1px solid #1e3a5f;"></video>
-  <button id="analyzeVideoBtn" style="margin-top:10px;">AIコーチで動画を解析する</button>
-  <div id="videoOutput" class="result" style="margin-top:10px;white-space:pre-wrap;">動画を選んでボタンを押すと、ここにAIコーチの分析結果が表示されます。</div>
-</section>
+const WORKER_URL = ["https", "://sparkling-heart-659b.", "osomamen.", "workers.dev"].join("");
+const gameVideo = document.getElementById("gameVideo");
+const videoPreview = document.getElementById("videoPreview");
+const videoStatus = document.getElementById("videoStatus");
+const analyzeVideoBtn = document.getElementById("analyzeVideoBtn");
+const videoOutput = document.getElementById("videoOutput");
+let selectedGameVideo = null;
+
+gameVideo.addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("video/")) {
+    videoStatus.textContent = "動画ファイルを選択してください。";
+    return;
+  }
+  if (videoPreview.src) URL.revokeObjectURL(videoPreview.src);
+  selectedGameVideo = file;
+  videoPreview.src = URL.createObjectURL(file);
+  videoPreview.style.display = "block";
+  videoStatus.textContent = "読み込み完了: " + file.name;
+});
+
+analyzeVideoBtn.addEventListener("click", async function () {
+  if (!selectedGameVideo) {
+    videoOutput.textContent = "先に動画ファイルを選択してください。";
+    return;
+  }
+  videoOutput.textContent = "AIコーチが映像を解析中...（10〜30秒ほどかかります）";
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(selectedGameVideo);
+    });
+    const mapName = document.getElementById("map").value;
+    const prompt = `あなたはレインボーシックスシージ（R6S）のプロコーチです。マップ「${mapName}」でのこのプレイ動画を見て、①良かった点、②改善すべき立ち回り・エイム・判断ミス、③次のラウンドで意識すべき具体的なアクションを日本語でわかりやすく箇条書きで教えてください。`;
+
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        videoBase64: base64,
+        mimeType: selectedGameVideo.type || "video/mp4",
+        prompt: prompt
+      })
+    });
+    const data = await res.json();
+    videoOutput.textContent = data.result || ("エラー: " + (data.error || "解析失敗"));
+  } catch (e) {
+    videoOutput.textContent = "通信エラー: " + e.message;
+  }
+});
+
 </script>
 </body></html>
