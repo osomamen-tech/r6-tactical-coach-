@@ -1,0 +1,20 @@
+{
+  "id": "/r6-tactical-coach-/",
+  "name": "R6 TACTICAL COACH",
+  "short_name": "R6 Coach",
+  "description": "Rainbow Six Siege Tactical Coach",
+  "start_url": "/r6-tactical-coach-/",
+  "scope": "/r6-tactical-coach-/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b13",
+  "theme_color": "#07111f",
+  "icons": [
+    {
+      "src": "./7202.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
