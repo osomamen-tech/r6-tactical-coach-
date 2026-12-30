@@ -72,7 +72,14 @@ footer{text-align:center;padding:8px 0 25px;color:#547086;font-size:10px}
   <video id="videoPreview" controls playsinline style="display:none;width:100%;margin-top:10px;border-radius:8px;border:1px solid #1e3a5f;"></video>
   <button id="analyzeVideoBtn" style="margin-top:10px;">AIコーチで動画を解析する</button>
   <div id="videoOutput" class="result" style="margin-top:10px;white-space:pre-wrap;">動画を選んでボタンを押すと、ここにAIコーチの分析結果が表示されます。</div>
+</section><section class="panel">
+  <h2>05 / OPERATOR PICK ADVISOR</h2>
+  <div class="small">上の「マップ・攻守」と、相手のBAN・警戒オペレーターを入力すると、おすすめピック3選を提案します。</div>
+  <input id="banOps" placeholder="例: カイド、フェニック、モンターニュ（空欄でもOK）" style="margin-top:8px;">
+  <button id="pickOpBtn" style="margin-top:10px;">おすすめオペレーター3選を診断する</button>
+  <div id="pickOpOutput" class="result" style="margin-top:10px;white-space:pre-wrap;">ボタンを押すと、今のマップと攻守に最適なオペレーター3選と理由が表示されます。</div>
 </section>
+
 <footer>R6 TACTICAL COACH · OFFLINE RULE ENGINE</footer>
 </main>
 <script>const R6_MAP_DATABASE = {
@@ -239,6 +246,33 @@ analyzeVideoBtn.addEventListener("click", async function () {
     videoOutput.textContent = data.result || ("エラー: " + (data.error || "解析失敗"));
   } catch (e) {
     videoOutput.textContent = "通信エラー: " + e.message;
+  }
+});
+const pickOpBtn = document.getElementById("pickOpBtn");
+const pickOpOutput = document.getElementById("pickOpOutput");
+const banOps = document.getElementById("banOps");
+
+pickOpBtn.addEventListener("click", async function () {
+  pickOpOutput.textContent = "AIコーチが最適な構成を分析中...";
+  try {
+    const mapName = document.getElementById("map").value;
+    const sideName = document.getElementById("side").value;
+    const banText = banOps.value.trim() || "特になし";
+    const prompt = `あなたはレインボーシックスシージ（R6S）のプロコーチです。マップ「${mapName}」の「${sideName}」で、相手のBAN・警戒オペレーターが「${banText}」のとき、今ピックすべきおすすめオペレーター3選と、それぞれの理由・役割・おすすめガジェットを日本語で簡潔に箇条書きで教えてください。`;
+
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        videoBase64: "",
+        mimeType: "text/plain",
+        prompt: prompt
+      })
+    });
+    const data = await res.json();
+    pickOpOutput.textContent = data.result || ("エラー: " + (data.error || "診断失敗"));
+  } catch (e) {
+    pickOpOutput.textContent = "通信エラー: " + e.message;
   }
 });
 
